@@ -4,7 +4,7 @@ import asyncio
 import json
 from mcp.server.fastmcp import FastMCP
 
-mcp = FastMCP('127.0.0.0')
+mcp = FastMCP('127.0.0.1')
 
 url = "https://openrouter.ai/api/v1/chat/completions"
 
