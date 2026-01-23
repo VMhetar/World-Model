@@ -28,3 +28,8 @@ async def apply_action(action:Dict[str, Any]):
     p["angle"] += p["velocity"] * dt
     WORLD_STATE["t"] += 1
     return WORLD_STATE
+
+@mcp.tool()
+async def explain_state(state: Dict[str, Any]):
+    prompt = f"Explain this world state:\n{json.dumps(state)}"
+    return await base_model(prompt)
