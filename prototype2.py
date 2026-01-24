@@ -128,20 +128,48 @@ for step in range(1000):
 
     action = controller(z, h)
 
-    next_obs, reward, _, _, _ = env.step(action.detach().numpy()[0])
+    z_pred, h_next, c_next = world_model(z, action, h, c)
 
-    with torch.no_grad():
-        _, h, c = world_model(z, action, h, c)
+    h = h_next.detach()
+    c = c_next.detach()
 
-    loss = -torch.tensor(reward, dtype=torch.float32)
+    loss = torch.mean(z_pred ** 2)
 
     ctrl_optimizer.zero_grad()
     loss.backward()
     ctrl_optimizer.step()
 
-    obs = next_obs
+    obs, _, _, _, _ = env.step(action.detach().numpy()[0])
 
     if step % 100 == 0:
-        print(f"Controller step {step} | reward {reward:.3f}")
+        print(f"Controller step {step} | loss {loss.item():.4f}")
+
+print("\nDream-only rollout...\n")
+
+obs, _ = env.reset()
+
+# initial belief
+h = torch.zeros(1, hidden_dim)
+c = torch.zeros(1, hidden_dim)
+
+obs_t = torch.tensor(obs, dtype=torch.float32).unsqueeze(0)
+with torch.no_grad():
+    z = encoder(obs_t)
+
+dream_steps = 30
+
+for t in range(dream_steps):
+    action = controller(z, h)
+
+    with torch.no_grad():
+        z_next, h, c = world_model(z, action, h, c)
+
+    print(
+        f"Dream step {t:02d} | "
+        f"action {action.item():+.3f} | "
+        f"latent norm {z.norm().item():.3f}"
+    )
+
+    z = z_next
 
 env.close()
