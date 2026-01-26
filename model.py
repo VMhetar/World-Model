@@ -8,3 +8,7 @@ class Model(nn.Module):
         super().__init__()
         self.device = device
         self.model = AutoModelForCausalLM.from_pretrained(model_name)
+
+        for p in self.model.parameters():
+            p.requires_grad = False
+
